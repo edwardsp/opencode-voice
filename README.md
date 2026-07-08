@@ -179,6 +179,37 @@ plugin on a machine without whisper-cpp installed.
 
 OpenRouter note: when `sttEndpoint` points at `https://openrouter.ai/api/v1`, the plugin automatically uses OpenRouter's JSON/base64 transcription request format instead of multipart upload.
 
+### Cloud TTS (optional)
+
+Instead of local Piper, you can synthesize speech with an OpenAI-compatible
+text-to-speech API (OpenAI, Azure OpenAI / AI Foundry, etc.). This gives more
+natural, steerable voices at the cost of a network round-trip. When `ttsEndpoint`
+and `ttsModel` are set, the plugin POSTs to `{ttsEndpoint}/audio/speech` and plays
+the returned audio with `sox`; if the request fails it automatically falls back to
+local Piper.
+
+```json
+{
+  "plugin": [
+    [
+      "@renjfk/opencode-voice",
+      {
+        "ttsEndpoint": "https://YOUR-RESOURCE.cognitiveservices.azure.com/openai/v1",
+        "ttsModel": "gpt-4o-mini-tts",
+        "ttsApiKeyEnv": "AZURE_OPENAI_API_KEY",
+        "ttsVoice": "nova"
+      }
+    ]
+  ]
+}
+```
+
+- `ttsEndpoint` _(optional)_ - OpenAI-compatible base URL with `/audio/speech` support. Enables cloud TTS when combined with `ttsModel`
+- `ttsModel` _(optional)_ - TTS model/deployment name (e.g. `gpt-4o-mini-tts`, `tts-1`)
+- `ttsApiKeyEnv` _(optional)_ - environment variable containing the API key (sent as a Bearer token)
+- `ttsVoice` _(optional)_ - default voice (default: `nova`). Selectable at runtime via `/tts-voice`: `alloy`, `ash`, `ballad`, `coral`, `echo`, `fable`, `nova`, `onyx`, `sage`, `shimmer`
+- `ttsFormat` _(optional)_ - audio `response_format` requested from the API (default: `wav`)
+
 ### Custom prompts
 
 The LLM system prompts used for normalization can be fully replaced by pointing
