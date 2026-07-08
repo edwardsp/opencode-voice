@@ -210,6 +210,7 @@ local Piper.
 - `ttsVoice` _(optional)_ - default voice (default: `nova`). Selectable at runtime via `/tts-voice`: `alloy`, `ash`, `ballad`, `coral`, `echo`, `fable`, `nova`, `onyx`, `sage`, `shimmer`
 - `ttsFormat` _(optional)_ - audio `response_format` requested from the API (default: `wav`)
 - `ttsSpeed` _(optional)_ - playback speed multiplier applied locally via `sox tempo` (pitch-preserving). `1` = normal (default), `1.15` = ~15% faster, `0.9` = slower. Applies to both cloud and Piper output
+- `ttsInstructions` _(optional)_ - free-text style/voice-direction sent as the `instructions` field (supported by steerable models like `gpt-4o-mini-tts`). Controls accent, tone, emotion, character — e.g. `"Speak with a calm British accent"`. Ignored by models that don't support it
 
 ### Custom prompts
 
