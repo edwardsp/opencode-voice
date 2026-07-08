@@ -209,6 +209,7 @@ local Piper.
 - `ttsApiKeyEnv` _(optional)_ - environment variable containing the API key (sent as a Bearer token)
 - `ttsVoice` _(optional)_ - default voice (default: `nova`). Selectable at runtime via `/tts-voice`: `alloy`, `ash`, `ballad`, `coral`, `echo`, `fable`, `nova`, `onyx`, `sage`, `shimmer`
 - `ttsFormat` _(optional)_ - audio `response_format` requested from the API (default: `wav`)
+- `ttsSpeed` _(optional)_ - playback speed multiplier applied locally via `sox tempo` (pitch-preserving). `1` = normal (default), `1.15` = ~15% faster, `0.9` = slower. Applies to both cloud and Piper output
 
 ### Custom prompts
 
