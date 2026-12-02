@@ -139,7 +139,7 @@ For unauthenticated local endpoints (e.g. Ollama):
 - `endpoint` _(required)_ - OpenAI-compatible base URL
 - `model` _(required)_ - model name sent to `/chat/completions`
 - `apiKeyEnv` _(optional)_ - environment variable containing the API key
-- `maxTokens` _(optional)_ - maximum completion tokens for normalization calls
+- `apiKeyCommand` _(optional)_ - shell command that prints a short-lived bearer token, used instead of `apiKeyEnv` (output cached for 10 minutes; see [Azure OpenAI with Microsoft Entra ID](#azure-openai-with-microsoft-entra-id)) _(optional)_ - maximum completion tokens for normalization calls
 - `reasoningEffort` _(optional)_ - reasoning level for models that support it
 - `chatTemplateKwargs` _(optional)_ - extra keyword arguments passed to the model's chat template (e.g. `{"enable_thinking": false}` for Qwen models to disable chain-of-thought)
 - `retries` _(optional)_ - number of retry attempts for transient LLM failures
@@ -176,6 +176,24 @@ plugin on a machine without whisper-cpp installed.
 - `sttEndpoint` _(optional)_ - OpenAI-compatible base URL with `/audio/transcriptions` support
 - `sttModel` _(optional)_ - whisper model name to pass to the API (default: `whisper-large-v3-turbo`). Can be changed at runtime via `/stt-model`, which fetches available whisper models from the endpoint's `/models` listing
 - `sttApiKeyEnv` _(optional)_ - environment variable containing the API key
+- `sttApiKeyCommand` _(optional)_ - shell command that prints a short-lived bearer token, used instead of `sttApiKeyEnv`
+
+### Azure OpenAI with Microsoft Entra ID
+
+Azure resources with key authentication disabled accept a Microsoft Entra ID
+token as the bearer credential. Sign in with `az login` as an identity holding
+**Cognitive Services User** on the resource and let the plugin fetch tokens:
+
+```json
+{
+  "endpoint": "https://YOUR-RESOURCE.cognitiveservices.azure.com/openai/v1",
+  "model": "gpt-4o",
+  "apiKeyCommand": "az account get-access-token --resource https://cognitiveservices.azure.com --query accessToken -o tsv",
+  "sttEndpoint": "https://YOUR-RESOURCE.cognitiveservices.azure.com/openai/deployments/whisper/audio/transcriptions?api-version=2024-06-01#",
+  "sttModel": "whisper",
+  "sttApiKeyCommand": "az account get-access-token --resource https://cognitiveservices.azure.com --query accessToken -o tsv"
+}
+```
 
 OpenRouter note: when `sttEndpoint` points at `https://openrouter.ai/api/v1`, the plugin automatically uses OpenRouter's JSON/base64 transcription request format instead of multipart upload.
 

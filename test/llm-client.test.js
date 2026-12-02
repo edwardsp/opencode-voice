@@ -182,6 +182,33 @@ test("sends requests without Authorization header when no apiKeyEnv", async () =
   }
 });
 
+test("sends the apiKeyCommand token as the bearer credential", async () => {
+  const previousFetch = globalThis.fetch;
+  const requests = [];
+
+  globalThis.fetch = async (url, options) => {
+    requests.push({ url, options });
+    return createJsonResponse(200, {
+      choices: [{ message: { content: "text" } }],
+    });
+  };
+
+  try {
+    const client = createClient({
+      endpoint: "https://example.test/v1",
+      model: "test-model",
+      apiKeyCommand: "echo entra-token",
+      retries: 0,
+    });
+
+    const result = await client.complete({ prompt: "Test" });
+    assert.equal(result.text, "text");
+    assert.equal(requests[0].options.headers.Authorization, "Bearer entra-token");
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
 test("returns error when LLM fails after retries", async () => {
   const previousKey = process.env.TEST_LLM_API_KEY;
   const previousFetch = globalThis.fetch;
